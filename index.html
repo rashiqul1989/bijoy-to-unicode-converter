@@ -189,6 +189,10 @@ button.sm2{padding:3px 10px;font-size:.85rem}
         <label for="extraFonts">আরও বিজয় ফন্ট চিনতে (কমা দিয়ে, ঐচ্ছিক)</label>
         <input type="text" id="extraFonts" placeholder="যেমন: RupaliMJ, AnandaMJ">
       </div>
+      <div class="field" style="flex:0 1 260px">
+        <label for="shrinkPt">বিজয় → ইউনিকোডে ফন্ট সাইজ কমানো (পয়েন্ট)</label>
+        <input type="text" id="shrinkPt" value="2" inputmode="decimal">
+      </div>
     </div>
     <p class="meta" style="margin:10px 0 0;color:var(--muted);font-size:.9rem">নাম “MJ” দিয়ে শেষ হওয়া ফন্ট (SutonnyOMJ বাদে) এবং “ANSI” দিয়ে শেষ হওয়া ফন্ট (যেমন Kalpurush ANSI) স্বয়ংক্রিয়ভাবে বিজয় ধরা হয়।</p>
   </div>
@@ -286,7 +290,8 @@ const B2U = {
   '\u00FC':'হৃ','\u00FD':'হ্ন','\u00DE':'প্ট','\u00FE':'হ্ম','\u2122':'দ্','\u00EC':'ল্ড',
   // সংখ্যা ও যতিচিহ্ন
   '0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯',
-  '|':'।','$':'৳'
+  '|':'।','$':'৳',
+  '&':H   // বিজয় কীবোর্ডে & = হসন্ত (যেমন: m& = স্)
 };
 const B2U_MULTI = { 'Av':'আ' };
 
@@ -593,22 +598,25 @@ function readSettings(){
     if(/ansi$/i.test(l.replace(/[\s_-]+/g,''))) return true;
     return /mj$/i.test(n) && !/omj$/i.test(n);
   };
-  return { uniFont, bijoy, isBijoyFont };
+  let shrinkPt = parseFloat((document.getElementById('shrinkPt')||{value:'2'}).value.replace(/[\u09E6-\u09EF]/g, d => d.charCodeAt(0)-0x09E6));
+  if(!isFinite(shrinkPt) || shrinkPt < 0) shrinkPt = 0;
+  return { uniFont, bijoy, isBijoyFont, shrink: Math.round(shrinkPt*2) }; // shrink = হাফ-পয়েন্টে
 }
 
 function loadStyles(doc){
-  const info = { styles:{}, defaultPara:null, docFont:null };
+  const info = { styles:{}, defaultPara:null, docFont:null, docSize:null };
   if(!doc) return info;
   const fontOfRPr = rp => {
     const rf = rp && child(rp, 'rFonts');
     return rf ? (wattr(rf,'ascii') || wattr(rf,'hAnsi') || wattr(rf,'cs') || null) : null;
   };
+  const sizeOfRPr = rp => { const z = rp && child(rp,'sz'); const v = z ? parseInt(wattr(z,'val'),10) : NaN; return isFinite(v) ? v : null; };
   const dd = child(doc.documentElement, 'docDefaults');
-  if(dd){ const rd = child(dd,'rPrDefault'); info.docFont = fontOfRPr(rd && child(rd,'rPr')); }
+  if(dd){ const rd = child(dd,'rPrDefault'); info.docFont = fontOfRPr(rd && child(rd,'rPr')); info.docSize = sizeOfRPr(rd && child(rd,'rPr')); }
   for(const s of doc.getElementsByTagNameNS(W,'style')){
     const id = wattr(s,'styleId');
     const b = child(s,'basedOn');
-    info.styles[id] = { basedOn: b ? wattr(b,'val') : null, font: fontOfRPr(child(s,'rPr')) };
+    info.styles[id] = { basedOn: b ? wattr(b,'val') : null, font: fontOfRPr(child(s,'rPr')), size: sizeOfRPr(child(s,'rPr')) };
     if(wattr(s,'type') === 'paragraph' && wattr(s,'default') === '1') info.defaultPara = id;
   }
   return info;
@@ -623,21 +631,75 @@ function styleFont(info, id){
   }
   return null;
 }
-function effectiveFont(run, info){
+function effectiveFont(run, info, S){
   const rp = child(run, 'rPr');
   if(rp){
     const rf = child(rp, 'rFonts');
-    if(rf){ const f = wattr(rf,'ascii') || wattr(rf,'hAnsi') || wattr(rf,'cs'); if(f) return f; }
+    if(rf){ const f = wattr(rf,'ascii') || wattr(rf,'hAnsi') || wattr(rf,'cs') || wattr(rf,'eastAsia'); if(f) return f; }
     const rs = child(rp, 'rStyle');
     if(rs){ const f = styleFont(info, wattr(rs,'val')); if(f) return f; }
   }
   let p = run.parentNode;
   while(p && !(p.namespaceURI === W && p.localName === 'p')) p = p.parentNode;
   let sid = info.defaultPara;
-  if(p){ const pp = child(p,'pPr'); const ps = pp && child(pp,'pStyle'); if(ps) sid = wattr(ps,'val'); }
-  return styleFont(info, sid) || info.docFont;
+  const pp = p && child(p,'pPr');
+  if(pp){ const ps = child(pp,'pStyle'); if(ps) sid = wattr(ps,'val'); }
+  const base = styleFont(info, sid) || info.docFont;
+  // রানে কোনো ফন্ট নেই, কিন্তু অনুচ্ছেদ-চিহ্নে (pPr/rPr) বিজয় ফন্ট দেওয়া আছে (যেমন "wefvMxq cÖavb")
+  // — রানের লেখায় বাংলা ইউনিকোড না থাকলে সেই ফন্টকেই ধরা হয়
+  if(S && pp && !S.isBijoyFont(base)){
+    const mrp = child(pp,'rPr'), mrf = mrp && child(mrp,'rFonts');
+    const mf = mrf && (wattr(mrf,'ascii') || wattr(mrf,'hAnsi') || wattr(mrf,'cs'));
+    if(mf && S.isBijoyFont(mf) && !BN_RE.test(runText(run))) return mf;
+  }
+  return base;
 }
 
+function styleSize(info, id){
+  const seen = new Set();
+  while(id && !seen.has(id)){
+    seen.add(id);
+    const s = info.styles[id]; if(!s) return null;
+    if(s.size) return s.size;
+    id = s.basedOn;
+  }
+  return null;
+}
+const szOf = rp => { const z = rp && child(rp,'sz'); const v = z ? parseInt(wattr(z,'val'),10) : NaN; return isFinite(v) ? v : null; };
+// রানের কার্যকর ফন্ট সাইজ (হাফ-পয়েন্টে)
+function effectiveSize(run, info, S){
+  const rp = child(run,'rPr');
+  let v = szOf(rp); if(v) return v;
+  const rs = rp && child(rp,'rStyle');
+  if(rs){ v = styleSize(info, wattr(rs,'val')); if(v) return v; }
+  let p = run.parentNode;
+  while(p && !(p.namespaceURI === W && p.localName === 'p')) p = p.parentNode;
+  const pp = p && child(p,'pPr');
+  // রানে ফন্ট/সাইজ নেই, অনুচ্ছেদ-চিহ্নে বিজয় ফন্টসহ সাইজ আছে
+  if(pp){
+    const mrp = child(pp,'rPr'), mrf = mrp && child(mrp,'rFonts');
+    const mf = mrf && (wattr(mrf,'ascii') || wattr(mrf,'hAnsi') || wattr(mrf,'cs'));
+    if(mf && S.isBijoyFont(mf) && szOf(mrp)) return szOf(mrp);
+  }
+  let sid = info.defaultPara;
+  const ps = pp && child(pp,'pStyle'); if(ps) sid = wattr(ps,'val');
+  return styleSize(info, sid) || info.docSize || 20;
+}
+const SZ_AFTER = ['szCs','highlight','u','effect','bdr','shd','fitText','vertAlign','rtl','cs','em','lang','eastAsianLayout','specVanish','oMath'];
+function setSizeVal(rp, v){
+  v = String(Math.max(2, v));
+  for(const nm of ['sz','szCs']){
+    let el = child(rp, nm);
+    if(!el){
+      el = wel(rp.ownerDocument, nm);
+      let ref = null;
+      for(const c of rp.children){ if(c.namespaceURI === W && SZ_AFTER.indexOf(c.localName) >= (nm==='sz' ? 0 : 1) && !(nm==='szCs' && c.localName==='szCs')){ ref = c; break; } }
+      if(nm==='szCs'){ const z = child(rp,'sz'); if(z) ref = z.nextSibling; }
+      rp.insertBefore(el, ref);
+    }
+    el.setAttributeNS(W,'w:val',v);
+  }
+}
 const isPlainTextRun = r => {
   let t = 0;
   for(const c of r.children){
@@ -714,12 +776,13 @@ function convertPart(doc, info, dir, S, stats){
   for(const pe of [...doc.getElementsByTagNameNS(W,'proofErr')]) pe.parentNode.removeChild(pe);
 
   if(dir === 'b2u'){
-    const isB = r => S.isBijoyFont(effectiveFont(r, info));
+    const isB = r => S.isBijoyFont(effectiveFont(r, info, S));
     mergeRuns(doc, isB);
     for(const r of [...doc.getElementsByTagNameNS(W,'r')]){
       if(!isB(r)) continue;
       const ts = [...r.children].filter(c => c.namespaceURI===W && c.localName==='t');
       if(!ts.length) continue;
+      const newSz = S.shrink ? Math.max(2, effectiveSize(r, info, S) - S.shrink) : null;
       for(const t of ts){
         const before = t.textContent;
         const after = b2u(before, stats);
@@ -729,17 +792,28 @@ function convertPart(doc, info, dir, S, stats){
       }
       setFont(r, S.uniFont);
       const rp = ensureRPr(r);
+      if(newSz) setSizeVal(rp, newSz);
       copyProp(rp,'sz','szCs'); copyProp(rp,'b','bCs'); copyProp(rp,'i','iCs');
       stats.runs++;
     }
+    // সব রান রূপান্তরের পরে অনুচ্ছেদ-চিহ্নের (pPr/rPr) বিজয় ফন্টও ইউনিকোড ফন্টে বদলানো
+    for(const prp of [...doc.getElementsByTagNameNS(W,'rPr')]){
+      if(!prp.parentNode || prp.parentNode.localName !== 'pPr') continue;
+      const rf = child(prp,'rFonts'); if(!rf) continue;
+      const f = wattr(rf,'ascii') || wattr(rf,'hAnsi') || wattr(rf,'cs');
+      if(f && S.isBijoyFont(f)){
+        for(const a of ['ascii','hAnsi','cs','eastAsia']) rf.setAttributeNS(W,'w:'+a,S.uniFont);
+        const z = szOf(prp); if(S.shrink && z) setSizeVal(prp, z - S.shrink);
+      }
+    }
   } else {
     const plain = r => true;
-    mergeRuns(doc, r => !S.isBijoyFont(effectiveFont(r, info)));
+    mergeRuns(doc, r => !S.isBijoyFont(effectiveFont(r, info, S)));
     for(const r of [...doc.getElementsByTagNameNS(W,'r')]){
       if(!isPlainTextRun(r)) continue;
       const text = runText(r);
       if(!BN_RE.test(text)) continue;
-      if(S.isBijoyFont(effectiveFont(r, info))) continue;
+      if(S.isBijoyFont(effectiveFont(r, info, S))) continue;
       const segs = segmentBengali(text);
       const par = r.parentNode;
       for(const sg of segs){
@@ -789,10 +863,24 @@ async function convertDocx(file, dir){
     e.newData = serializeXml(doc);
   }
   if(dir === 'b2u'){
-    for(const nm of ['word/styles.xml','word/numbering.xml']){
+    // numbering.xml বাদ: অটো নম্বরের (১। ২। ৩।) অঙ্ক ও দাঁড়ি ফন্টের গ্লিফ থেকে আসে (বিজয় ফন্টে 1 = ১, | = ।)।
+    // ইউনিকোড ফন্টে বদলালে ইংরেজি 1, 2, 3 ও | হয়ে যায়, তাই নম্বরের লেবেলে বিজয় ফন্টই রাখা হয়।
+    for(const nm of ['word/styles.xml']){
       const e = byName[nm]; if(!e) continue;
       const doc = nm === 'word/styles.xml' ? stylesDoc : parseXml(await entryData(e));
       if(retargetStyleFonts(doc, S)) e.newData = serializeXml(doc);
+    }
+    // নম্বরের লেবেল (বিজয় ফন্টে থাকে) লেখার সাথে মিলিয়ে একই পরিমাণ ছোট করা
+    const ne = byName['word/numbering.xml'];
+    if(ne && S.shrink){
+      const nd = parseXml(await entryData(ne)); let ch = false;
+      for(const rp of nd.getElementsByTagNameNS(W,'rPr')){
+        if(!rp.parentNode || rp.parentNode.localName !== 'lvl') continue;
+        const rf = child(rp,'rFonts'); const f = rf && (wattr(rf,'ascii') || wattr(rf,'hAnsi') || wattr(rf,'cs'));
+        const z = szOf(rp);
+        if(f && S.isBijoyFont(f) && z){ setSizeVal(rp, z - S.shrink); ch = true; }
+      }
+      if(ch) ne.newData = serializeXml(nd);
     }
   }
   const blob = await writeZip(entries);
