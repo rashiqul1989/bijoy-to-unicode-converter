@@ -190,7 +190,7 @@ button.sm2{padding:3px 10px;font-size:.85rem}
         <input type="text" id="extraFonts" placeholder="যেমন: RupaliMJ, AnandaMJ">
       </div>
       <div class="field" style="flex:0 1 260px">
-        <label for="shrinkPt">বিজয় → ইউনিকোডে ফন্ট সাইজ কমানো (পয়েন্ট)</label>
+        <label for="shrinkPt" style="white-space:nowrap">ফন্ট সাইজ কমানো (পয়েন্ট)</label>
         <input type="text" id="shrinkPt" value="2" inputmode="decimal">
       </div>
     </div>
@@ -291,7 +291,8 @@ const B2U = {
   // সংখ্যা ও যতিচিহ্ন
   '0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯',
   '|':'।','$':'৳',
-  '&':H   // বিজয় কীবোর্ডে & = হসন্ত (যেমন: m& = স্)
+  '&':H,  // বিজয় কীবোর্ডে & = হসন্ত (যেমন: m& = স্)
+  '\u00D1':'-','\u2013':'-','\u2014':'-'  // বিজয় ফন্টের ড্যাশ/হাইফেন গ্লিফ
 };
 const B2U_MULTI = { 'Av':'আ' };
 
@@ -354,6 +355,47 @@ function rebuildMaps(customText){
   CONJ_MAXLEN = Math.max(3, ...Object.keys(CONJ_R).map(k=>k.split(H).length));
 }
 
+
+/* ===== বিজয় ফন্টে লেখা ইংরেজি শব্দ চেনা ও অক্ষত রাখা ===== */
+const EN_WORDS = new Set(['a','access','an','and','android','app','application','applications','apps','arabic','are','as','assistant','at','autocad','bangla','bangladesh','basic','bba','be','browser','browsing','bsc','buet','by','cd','cgpa','civil','cleaner','clerk','client','cloud','communication','computer','computers','cook','corel','cse','css','cuet','data','database','department','dept','design','developer','dhaka','diploma','director','disk','doc','docx','draw','drive','driver','duet','dvd','e-mail','ece','eee','electrical','electronic','electronics','email','engineer','engineering','english','entry','excel','executive','facebook','file','files','folder','folders','for','from','gazipur','google','gpa','grade','graphic','graphics','guard','hardware','hindi','hr','hsc','html','ict','illustrator','in','information','internet','ios','is','it','java','keyboard','kuet','lab','laboratory','lan','linux','login','logout','manager','mba','mechanical','mme','mobile','monitor','mouse','ms','msc','mysql','network','networking','no','not','of','office','officer','offline','ok','on','online','operator','or','oracle','outlook','password','pay','pdf','peon','phd','photocopier','photoshop','php','powerpoint','ppt','printer','program','programmer','programming','python','ruet','scale','scanner','science','secretary','security','server','smartphone','software','sql','ssc','system','systems','technical','technician','technology','that','the','this','to','type','typing','typist','urdu','usb','username','wan','was','web','website','windows','with','word','xls','xlsx','yes','youtube']);
+let EN_EXTRA = new Set();
+const EN_MARK = '\uE100';
+const BIJOY_CAPS = new Set(['GBP','GBPGm']);
+const URL_RE = /^(?:https?:\/\/|ftp:\/\/|www\.)\S+$|^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$|^[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|edu|gov|bd)(?:\/\S*)?$/i;
+function setEnglishWords(text){
+  EN_EXTRA = new Set((text||'').split(/[,\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean));
+}
+function isEnglishToken(core){
+  if(!/^[A-Za-z]+$/.test(core)) return false;
+  const l = core.toLowerCase();
+  if(EN_EXTRA.has(l)) return true;
+  if(BIJOY_CAPS.has(core)) return false; // সব-বড়-হাতের হলেও বিজয় শব্দ (GBP = এইচ)
+  if(EN_WORDS.has(l) && core.length >= 2){
+    // দুই অক্ষরের ছোট শব্দ (is, it, to...) শুধু তখনই ইংরেজি, যখন সবটাই বড় হাতের নয় এবং বিজয় চিহ্ন নেই – বিপদ এড়াতে ২ অক্ষর শুধু ALL-CAPS বা user-তালিকায়
+    if(core.length === 2) return core === core.toUpperCase() && ['ms','hr','it','cd','ok'].includes(l);
+    return true;
+  }
+  // সবটাই বড় হাতের (MS, PDF, SSC, ICT): বিজয়ে এমন শব্দ প্রায় হয় না
+  return core.length >= 3 && core === core.toUpperCase();
+}
+// ইংরেজি টোকেন লুকিয়ে রেখে (placeholder) বিজয় রূপান্তর চালানো, পরে ফেরত আনা
+function protectEnglish(s){
+  const bag = [];
+  const out = s.replace(/[^\s]+/g, tok => {
+    const m = tok.match(/^([(\[\"'“‘]*)(.*?)([)\]\"'”’,.;:!?]*)$/);
+    const pre = m[1], core = m[2], post = m[3];
+    if(core && (URL_RE.test(core) || isEnglishToken(core))){
+      bag.push(core);
+      return pre + EN_MARK + String(bag.length-1).replace(/\d/g, d => String.fromCharCode(0xE110 + +d)) + EN_MARK + post;
+    }
+    return tok;
+  });
+  return { text: out, bag };
+}
+function restoreEnglish(s, bag){
+  return s.replace(new RegExp(EN_MARK + '([\\uE110-\\uE119]+)' + EN_MARK, 'g'), (m,i) => bag[+i.replace(/[\uE110-\uE119]/g, c => c.charCodeAt(0) - 0xE110)]);
+}
+
 /* =========================================================
    SutonnyMJ → Unicode
    ========================================================= */
@@ -363,6 +405,7 @@ const RE_REPH = new RegExp('(' + CL + ')([\\u09BE\\u09C0-\\u09C4\\u09D7]*)\\uE00
 const RE_PRE  = new RegExp('([\\u09BF\\u09C7\\u09C8])(' + CL + ')','g');
 
 function b2u(s, stats){
+  const pe = protectEnglish(s); s = pe.text;
   let out = '', i = 0;
   while(i < s.length){
     let hit = null;
@@ -374,7 +417,7 @@ function b2u(s, stats){
     const ch = s[i];
     if(B2U_ALL[ch] !== undefined) out += B2U_ALL[ch];
     else {
-      if(stats && ch.charCodeAt(0) > 127 && !/[\u0980-\u09FF\u0964\u0965\u00A0]/.test(ch)){
+      if(stats && ch.charCodeAt(0) > 127 && !/[\u0980-\u09FF\u0964\u0965\u00A0\uE100-\uE119]/.test(ch)){
         stats.unknown[ch] = (stats.unknown[ch]||0) + 1;
       }
       out += ch;
@@ -393,7 +436,7 @@ function b2u(s, stats){
   out = out.replace(/\u0981([\u09BE-\u09CC\u09D7]+)/g, '$1\u0981');
   // ফাঁকের পরে একা বসা বিসর্গ (তারিখ ঃ ...) ফন্টে ডটেড সার্কেল দেখায়, তাই কোলন (:) করা হয়; মোঃ-এর মতো শব্দের সাথে লাগানো ঃ অপরিবর্তিত থাকে
   out = out.replace(/([\s\u00A0])\u0983/g, '$1:');
-  return out;
+  return restoreEnglish(out, pe.bag);
 }
 
 /* =========================================================
@@ -635,7 +678,7 @@ function effectiveFont(run, info, S){
   const rp = child(run, 'rPr');
   if(rp){
     const rf = child(rp, 'rFonts');
-    if(rf){ const f = wattr(rf,'ascii') || wattr(rf,'hAnsi') || wattr(rf,'cs') || wattr(rf,'eastAsia'); if(f) return f; }
+    if(rf){ const f = wattr(rf,'ascii') || wattr(rf,'hAnsi'); if(f) return f; }
     const rs = child(rp, 'rStyle');
     if(rs){ const f = styleFont(info, wattr(rs,'val')); if(f) return f; }
   }
@@ -647,10 +690,15 @@ function effectiveFont(run, info, S){
   const base = styleFont(info, sid) || info.docFont;
   // রানে কোনো ফন্ট নেই, কিন্তু অনুচ্ছেদ-চিহ্নে (pPr/rPr) বিজয় ফন্ট দেওয়া আছে (যেমন "wefvMxq cÖavb")
   // — রানের লেখায় বাংলা ইউনিকোড না থাকলে সেই ফন্টকেই ধরা হয়
-  if(S && pp && !S.isBijoyFont(base)){
+  const rsHyper = rp && child(rp,'rStyle') && /hyperlink/i.test(wattr(child(rp,'rStyle'),'val') || '');
+  if(S && pp && !S.isBijoyFont(base) && !(rp && child(rp,'rFonts')) && !rsHyper && !URL_RE.test(runText(run).trim().split(/\s+/).pop() || '') && !/https?:\/\/|www\.|@/.test(runText(run))){
     const mrp = child(pp,'rPr'), mrf = mrp && child(mrp,'rFonts');
     const mf = mrf && (wattr(mrf,'ascii') || wattr(mrf,'hAnsi') || wattr(mrf,'cs'));
-    if(mf && S.isBijoyFont(mf) && !BN_RE.test(runText(run))) return mf;
+    const rt = runText(run);
+    // ফন্টবিহীন রান শুধু তখনই বিজয় ধরা হবে, যদি লেখায় বিজয়ের চিহ্ন থাকে (ASCII-র বাইরের অক্ষর বা শব্দের মাঝে বড় হাতের অক্ষর);
+    // নইলে সাধারণ ইংরেজি লেখা (Submit, How to pay, Generated) যেমন আছে তেমন থাকবে
+    const looksBijoy = /[^\x00-\x7F]/.test(rt) || /[a-z][A-Z]/.test(rt);
+    if(mf && S.isBijoyFont(mf) && !BN_RE.test(rt) && looksBijoy) return mf;
   }
   return base;
 }
@@ -778,8 +826,11 @@ function convertPart(doc, info, dir, S, stats){
   if(dir === 'b2u'){
     const isB = r => S.isBijoyFont(effectiveFont(r, info, S));
     mergeRuns(doc, isB);
+    const convRuns = new Set(), convParas = new Set();
+    const paraOf = r => { let p = r.parentNode; while(p && !(p.namespaceURI === W && p.localName === 'p')) p = p.parentNode; return p; };
     for(const r of [...doc.getElementsByTagNameNS(W,'r')]){
       if(!isB(r)) continue;
+      convRuns.add(r); const pr = paraOf(r); if(pr) convParas.add(pr);
       const ts = [...r.children].filter(c => c.namespaceURI===W && c.localName==='t');
       if(!ts.length) continue;
       const newSz = S.shrink ? Math.max(2, effectiveSize(r, info, S) - S.shrink) : null;
@@ -795,6 +846,19 @@ function convertPart(doc, info, dir, S, stats){
       if(newSz) setSizeVal(rp, newSz);
       copyProp(rp,'sz','szCs'); copyProp(rp,'b','bCs'); copyProp(rp,'i','iCs');
       stats.runs++;
+    }
+    // যে অনুচ্ছেদে বিজয় রান কনভার্ট হয়েছে, সেখানকার ইংরেজি রানও একই পরিমাণ ছোট করা — যাতে বাংলা-ইংরেজি একই সাইজে থাকে
+    if(S.shrink){
+      for(const r of [...doc.getElementsByTagNameNS(W,'r')]){
+        if(convRuns.has(r)) continue;
+        const pr = paraOf(r); if(!pr || !convParas.has(pr)) continue;
+        const txt = runText(r);
+        if(!/\S/.test(txt) || BN_RE.test(txt)) continue;
+        const cur = effectiveSize(r, info, S); if(!cur) continue;
+        const rp = ensureRPr(r);
+        setSizeVal(rp, Math.max(2, cur - S.shrink));
+        copyProp(rp,'sz','szCs');
+      }
     }
     // সব রান রূপান্তরের পরে অনুচ্ছেদ-চিহ্নের (pPr/rPr) বিজয় ফন্টও ইউনিকোড ফন্টে বদলানো
     for(const prp of [...doc.getElementsByTagNameNS(W,'rPr')]){
@@ -1023,10 +1087,20 @@ $('tabText').onclick = () => showTab(false);
 const drop = $('drop'), fileInput = $('fileInput');
 drop.addEventListener('click', () => fileInput.click());
 drop.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInput.click(); } });
-['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+// পেজের যেকোনো জায়গায় ফাইল ছাড়লে ব্রাউজার যেন ফাইল খুলে/ডাউনলোড না করে
+['dragenter','dragover','drop'].forEach(ev => window.addEventListener(ev, e => {
+  if(e.dataTransfer && [...(e.dataTransfer.types||[])].includes('Files')){
+    e.preventDefault();
+    if(ev !== 'drop' && !drop.contains(e.target)) e.dataTransfer.dropEffect = 'none';
+  }
+}));
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; drop.classList.add('over'); }));
+drop.addEventListener('dragleave', e => { e.preventDefault(); drop.classList.remove('over'); });
 drop.addEventListener('drop', async e => {
-  const items = e.dataTransfer.items ? [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()) : [];
+  e.preventDefault(); e.stopPropagation(); drop.classList.remove('over');
+  const dt = e.dataTransfer;
+  const plainFiles = [...dt.files];   // await-এর আগেই কপি করে রাখা (পরে খালি হয়ে যায়)
+  const items = dt.items ? [...dt.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()) : [];
   if(items.length && items.some(en => en && en.isDirectory)){
     const out = [];
     const walk = async en => {
@@ -1038,7 +1112,7 @@ drop.addEventListener('drop', async e => {
     };
     for(const en of items) if(en) await walk(en);
     addFiles(out.filter(f => /\.(docx|xlsx|xls|doc|pdf)$/i.test(f.name)));
-  } else addFiles(e.dataTransfer.files);
+  } else addFiles(plainFiles);
 });
 fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
 
