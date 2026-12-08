@@ -674,7 +674,7 @@ function styleFont(info, id){
   }
   return null;
 }
-function effectiveFont(run, info, S){
+function effectiveFont0(run, info, S){
   const rp = child(run, 'rPr');
   if(rp){
     const rf = child(rp, 'rFonts');
@@ -701,6 +701,19 @@ function effectiveFont(run, info, S){
     if(mf && S.isBijoyFont(mf) && !BN_RE.test(rt) && looksBijoy) return mf;
   }
   return base;
+}
+
+
+// রানের নিজস্ব ফন্ট বিজয় নয় (যেমন "Calibri;SolaimanLipi") কিন্তু লেখাটি স্পষ্টতই বিজয় ANSI:
+// বাংলা ইউনিকোড নেই এবং বিজয়ের নির্দিষ্ট গ্লিফ († ‡ © Ö ³ ...) আছে — তখন বিজয় ধরা হবে
+const BIJOY_TELL = /[\u2020\u2021\u00A9\u00D6\u00B3\u00AA\u00A8\u00AB\u00A6\u00A5\u00BF\u00B5\u00FF\u00C1\u201E\u02C6]/;
+function effectiveFont(run, info, S){
+  const f = effectiveFont0(run, info, S);
+  if(S && f && !S.isBijoyFont(f)){
+    const rt = runText(run);
+    if(rt && !BN_RE.test(rt) && BIJOY_TELL.test(rt)) return S.bijoy;
+  }
+  return f;
 }
 
 function styleSize(info, id){
