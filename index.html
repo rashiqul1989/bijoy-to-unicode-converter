@@ -134,8 +134,22 @@ button.sm2{padding:3px 10px;font-size:.85rem}
   .qhead{flex:none;margin:6px 0 4px}
   #progress{flex:none}
   .tmid,#paneFile .tmid{padding:90px 14px 0}
-  #txtInfo{flex:none;margin:4px 0 0}
+  #txtInfo,#fmtInfo{flex:none;margin:4px 0 0}
+  #paneFmt:not(.hidden){flex:1;min-height:0;display:flex;flex-direction:column}
+  .tbox .rich{flex:1;height:auto;min-height:0}
 }
+
+
+/* টেক্সট কনভার্টার (ফরমেটসহ): textarea-র বদলে contenteditable বক্স – পেস্ট করা ফরমেট (টেবিল, বোল্ড, ইটালিক, ফন্ট) অক্ষত থাকে */
+.tbox .rich{display:block;width:100%;height:340px;min-height:240px;background:#fff;border:1px solid #BCC3CC;border-radius:4px;padding:8px 10px;font-size:1.05rem;line-height:1.5;overflow:auto;word-wrap:break-word;color:var(--ink)}
+.tbox .rich:focus{outline:0;border:2px solid #111;padding:7px 9px}
+.rich:empty:before{content:attr(data-ph);color:#757575;pointer-events:none;font-family:var(--f-ui);font-size:.9rem;display:block}
+.rich.bj{font-family:"SutonnyMJ","SutonnyOMJ",monospace}
+.rich table{border-collapse:collapse}
+.rich img{max-width:100%}
+.fmt-shrink{margin-top:6px;font-size:.85rem;color:var(--muted)}
+.fmt-shrink label{display:block;margin-bottom:2px}
+.fmt-shrink input{padding:4px 8px;text-align:center}
 
 /* আউটপুট তালিকা: এক লাইনে ফাইলের নাম + ডাউনলোড আইকন */
 .file.ok{display:flex;align-items:center;gap:8px;padding:7px 0}
@@ -202,6 +216,7 @@ button.sm2{padding:3px 10px;font-size:.85rem}
     <div class="tabs" role="tablist">
       <button role="tab" id="tabFile" aria-selected="true">ফাইল কনভার্টার</button>
       <button role="tab" id="tabText" aria-selected="false">টেক্সট কনভার্টার</button>
+      <button role="tab" id="tabFmt" aria-selected="false">টেক্সট কনভার্টার (ফরমেটসহ)</button>
     </div>
     <button class="alt" id="btnReset" title="সব ফাইল, ফলাফল ও টেক্সট মুছে নতুন করে শুরু">↺ রিসেট</button>
     </div>
@@ -249,6 +264,28 @@ button.sm2{padding:3px 10px;font-size:.85rem}
         </div>
       </div>
       <p id="txtInfo" class="meta" style="color:var(--muted);font-size:.9rem"></p>
+    </div>
+
+    <div id="paneFmt" class="hidden">
+      <div class="tc">
+        <div class="tbox">
+          <h2>ইউনিকোড</h2>
+          <div id="fmtUni" class="rich" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="ইউনিকোড লেখা (ফরমেটসহ)" data-ph="ইউনিকোড থেকে বিজয়ে কনভার্ট করতে চাইলে ইউনিকোড লেখা (টেবিল, বোল্ড, ইটালিক ইত্যাদিসহ) কপি করে এখানে পেস্ট করুন।"></div>
+        </div>
+        <div class="tmid">
+          <button class="pri" id="fBtnToBijoy" type="button"><span>বিজয়</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="pri" id="fBtnToUni" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H3M7 3.5 2.5 8 7 12.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ইউনিকোড</span></button>
+          <button class="clr" id="fBtnClear" type="button">মুছে ফেলুন</button>
+          <button class="cpy" id="fBtnCopyUni" type="button">ইউনিকোড কপি</button>
+          <button class="cpy" id="fBtnCopyBijoy" type="button">বিজয় কপি</button>
+          <div class="fmt-shrink"><label for="fmtShrink">ফন্ট সাইজ কমানো (পয়েন্ট)</label><input type="text" id="fmtShrink" value="2" inputmode="decimal"></div>
+        </div>
+        <div class="tbox">
+          <h2>বিজয়</h2>
+          <div id="fmtBijoy" class="rich bj" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="বিজয় লেখা (ফরমেটসহ)" data-ph="বিজয় থেকে ইউনিকোডে কনভার্ট করতে চাইলে বিজয় ফন্টের লেখা (টেবিল, বোল্ড, ইটালিক ইত্যাদিসহ) কপি করে এখানে পেস্ট করুন।"></div>
+        </div>
+      </div>
+      <p id="fmtInfo" class="meta" style="color:var(--muted);font-size:.9rem"></p>
     </div>
   </div>
 </div>
@@ -358,6 +395,7 @@ function rebuildMaps(customText){
 
 /* ===== বিজয় ফন্টে লেখা ইংরেজি শব্দ চেনা ও অক্ষত রাখা ===== */
 const EN_WORDS = new Set(['a','access','an','and','android','app','application','applications','apps','arabic','are','as','assistant','at','autocad','bangla','bangladesh','basic','bba','be','browser','browsing','bsc','buet','by','cd','cgpa','civil','cleaner','clerk','client','cloud','communication','computer','computers','cook','corel','cse','css','cuet','data','database','department','dept','design','developer','dhaka','diploma','director','disk','doc','docx','draw','drive','driver','duet','dvd','e-mail','ece','eee','electrical','electronic','electronics','email','engineer','engineering','english','entry','excel','executive','facebook','file','files','folder','folders','for','from','gazipur','google','gpa','grade','graphic','graphics','guard','hardware','hindi','hr','hsc','html','ict','illustrator','in','information','internet','ios','is','it','java','keyboard','kuet','lab','laboratory','lan','linux','login','logout','manager','mba','mechanical','mme','mobile','monitor','mouse','ms','msc','mysql','network','networking','no','not','of','office','officer','offline','ok','on','online','operator','or','oracle','outlook','password','pay','pdf','peon','phd','photocopier','photoshop','php','powerpoint','ppt','printer','program','programmer','programming','python','ruet','scale','scanner','science','secretary','security','server','smartphone','software','sql','ssc','system','systems','technical','technician','technology','that','the','this','to','type','typing','typist','urdu','usb','username','wan','was','web','website','windows','with','word','xls','xlsx','yes','youtube']);
+const EN_ACRONYMS = new Set(['pdf','ssc','hsc','ict','cse','eee','ece','mme','bba','mba','msc','bsc','phd','gpa','cgpa','duet','buet','kuet','ruet','cuet','usb','lan','wan','css','html','xml','json','sql','php','url','http','https','ftp','dvd','cpu','gpu','ram','rom','ssd','hdd','pdf','ppt','xls','xlsx','docx','doc','csv','txt','nid','tin','vat','bin','tax','ugc','ceo','cto','cfo','hr','ac','tv','pc','id','atm','sms','otp','pin','faq','ngo','sdg','wifi','gps','led','lcd','ups','cctv','app','api','ios','os','ip','dns','vpn','iso','ieee','cad','autocad','excel','word','mp3','mp4','jpg','jpeg','png','gif','bd','com','org','net','edu','gov','ac','tk','bdt','usd','eur','gbp2','ltd','pvt','plc','dept','prof','dr','eng','md','mr','mrs','ms','fax','pabx','irm','ict','erp','mis','lms','sap']);
 let EN_EXTRA = new Set();
 const EN_MARK = '\uE100';
 const BIJOY_CAPS = new Set(['GBP','GBPGm']);
@@ -375,8 +413,8 @@ function isEnglishToken(core){
     if(core.length === 2) return core === core.toUpperCase() && ['ms','hr','it','cd','ok'].includes(l);
     return true;
   }
-  // সবটাই বড় হাতের (MS, PDF, SSC, ICT): বিজয়ে এমন শব্দ প্রায় হয় না
-  return core.length >= 3 && core === core.toUpperCase();
+  // সবটাই বড় হাতের শব্দ (যেমন GKK = একক) বিজয়েও হয়, তাই শুধু পরিচিত ইংরেজি সংক্ষিপ্ত রূপ (MS, PDF, SSC, ICT…) ইংরেজি ধরা হবে; বাকিগুলো বিজয় হিসেবে কনভার্ট হবে
+  return core.length >= 3 && core === core.toUpperCase() && EN_ACRONYMS.has(l);
 }
 // ইংরেজি টোকেন লুকিয়ে রেখে (placeholder) বিজয় রূপান্তর চালানো, পরে ফেরত আনা
 function protectEnglish(s){
@@ -1088,13 +1126,20 @@ updateDirUI();
 rebuildMaps('');
 
 // ট্যাব
-function showTab(file){
-  $('tabFile').setAttribute('aria-selected', file); $('tabText').setAttribute('aria-selected', !file);
-  $('paneFile').classList.toggle('hidden', !file); $('paneText').classList.toggle('hidden', file);
-  $('settingsPanel').classList.toggle('hidden', !file); // টেক্সট ট্যাবে দুই দিকের বাটনই আছে, তাই সেটিংস লাগে না
+function showTab(which){
+  if(which === true) which = 'file'; else if(which === false) which = 'text';
+  $('tabFile').setAttribute('aria-selected', which === 'file');
+  $('tabText').setAttribute('aria-selected', which === 'text');
+  $('tabFmt').setAttribute('aria-selected', which === 'fmt');
+  $('paneFile').classList.toggle('hidden', which !== 'file');
+  $('paneText').classList.toggle('hidden', which !== 'text');
+  $('paneFmt').classList.toggle('hidden', which !== 'fmt');
+  // সেটিংস প্যানেল শুধু ফাইল ট্যাবে; টেক্সট ট্যাবগুলোতে হাইড (ফরমেটসহ ট্যাবে শুধু সাইজ কমানোর ঘর আছে)
+  $('settingsPanel').classList.toggle('hidden', which !== 'file');
 }
-$('tabFile').onclick = () => showTab(true);
-$('tabText').onclick = () => showTab(false);
+$('tabFile').onclick = () => showTab('file');
+$('tabText').onclick = () => showTab('text');
+$('tabFmt').onclick = () => showTab('fmt');
 
 // ফাইল
 const drop = $('drop'), fileInput = $('fileInput');
@@ -1164,6 +1209,7 @@ $('btnReset').addEventListener('click', () => {
   pending = []; done = []; renderQueue(); resetResults(); fileInput.value = '';
   $('btnZipAll').disabled = true; $('progress').textContent = '';
   $('txtUni').value = ''; $('txtBijoy').value = ''; $('txtInfo').textContent = '';
+  $('fmtUni').innerHTML = ''; $('fmtBijoy').innerHTML = ''; $('fmtInfo').textContent = '';
 });
 function resetResults(){ $('results').innerHTML = '<div class="meta empty" style="color:var(--muted)">কনভার্ট করা ফাইল এখানে আসবে।</div>'; }
 
@@ -1244,11 +1290,11 @@ async function handleFiles(files){
 }
 
 // টেক্সট কনভার্টার (ইউনিকোড ⇄ বিজয়)
-function showStats(stats){
+function showStats(stats, id){
   const parts = [];
   if(Object.keys(stats.unknown).length) parts.push('অপরিচিত অক্ষর: ' + topList(stats.unknown, 10));
   if(Object.keys(stats.unmapped).length) parts.push('ম্যাপে নেই এমন যুক্তাক্ষর: ' + topList(stats.unmapped, 10));
-  $('txtInfo').textContent = parts.join(' | ');
+  $(id || 'txtInfo').textContent = parts.join(' | ');
 }
 $('btnToBijoy').addEventListener('click', () => {
   const stats = { unknown:{}, unmapped:{} };
@@ -1269,6 +1315,194 @@ function copyFrom(id, btn, label){
 }
 $('btnCopyUni').addEventListener('click', e => copyFrom('txtUni', e.currentTarget, 'ইউনিকোড কপি'));
 $('btnCopyBijoy').addEventListener('click', e => copyFrom('txtBijoy', e.currentTarget, 'বিজয় কপি'));
+
+/* =========================================================
+   টেক্সট কনভার্টার (ফরমেটসহ)
+   পেস্ট করা HTML-এর গঠন (টেবিল, বোল্ড, ইটালিক, আন্ডারলাইন, রং, সাইজ…) যেমন আছে তেমন থাকে;
+   শুধু টেক্সট নোডের লেখা কনভার্ট হয় এবং ফন্ট বদলায়। ফাইল কনভার্টারের মতোই ফন্টের নাম দেখে বিজয় চেনা হয়।
+   ========================================================= */
+const FMT_BLOCK = 'p,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,pre,div';
+const FMT_MERGE = new Set(['SPAN','B','I','U','S','STRONG','EM','FONT','SUB','SUP']);
+const fmtQ = name => "'" + name.replace(/['"\\]/g, '') + "'";
+function fmtFirstFamily(el){
+  const f = (getComputedStyle(el).fontFamily || '').split(',')[0];
+  return f.replace(/^[\s"']+|[\s"']+$/g, '');
+}
+function fmtTextNodes(root){
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+    (n.data && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  const a = []; while(w.nextNode()) a.push(w.currentNode); return a;
+}
+// পেস্ট করা জাঙ্ক (স্ক্রিপ্ট, মন্তব্য, Word-এর o:p, class, on* অ্যাট্রিবিউট) সাফ করা — ইনলাইন স্টাইল অক্ষত
+function fmtClean(root){
+  for(const el of [...root.querySelectorAll('script,style,meta,link,title,iframe,object,embed,xml')]) el.remove();
+  const cw = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT), cm = [];
+  while(cw.nextNode()) cm.push(cw.currentNode);
+  cm.forEach(c => c.remove());
+  for(const el of [...root.querySelectorAll('*')]){
+    if(/^o:/i.test(el.nodeName)){ while(el.firstChild) el.parentNode.insertBefore(el.firstChild, el); el.remove(); continue; }
+    for(const a of [...el.attributes]){
+      if(/^on/i.test(a.name) || a.name === 'class') el.removeAttribute(a.name);
+    }
+  }
+}
+// পাশাপাশি একই ফরম্যাটের স্প্যান জোড়া লাগানো — যাতে শব্দ মাঝখানে ভেঙে না যায় (কার সাজানোর জন্য জরুরি)
+function fmtMerge(root){
+  const pass = el => {
+    for(const c of [...el.children]) pass(c);
+    let prev = null;
+    for(const n of [...el.childNodes]){
+      if(n.nodeType === 1 && FMT_MERGE.has(n.tagName)){
+        if(prev && prev.tagName === n.tagName && prev.nextSibling === n && prev.cloneNode(false).outerHTML === n.cloneNode(false).outerHTML){
+          while(n.firstChild) prev.appendChild(n.firstChild);
+          n.remove(); continue;
+        }
+        prev = n;
+      } else prev = null;
+    }
+    el.normalize();
+  };
+  pass(root); pass(root);
+}
+// কাজের জন্য অদৃশ্য কপি — সোর্স বক্সের একই ক্লাস, তাই কম্পিউটেড ফন্ট/সাইজ হুবহু একই (ফন্টবিহীন লেখা বিজয় বক্সে বিজয়, ইউনিকোড বক্সে ইউনিকোড ধরা হয়)
+function fmtWork(src){
+  const w = document.createElement('div');
+  w.className = src.className;
+  w.style.cssText = 'position:absolute;left:-99999px;top:0;height:auto;min-height:0;overflow:visible;visibility:hidden;width:' + Math.max(200, src.clientWidth) + 'px';
+  w.innerHTML = src.innerHTML;
+  document.body.appendChild(w);
+  fmtClean(w);
+  return w;
+}
+function fmtExplicitSize(el, root, base){
+  if(Math.abs(parseFloat(getComputedStyle(el).fontSize) - base) > 0.01) return true;
+  for(let e = el; e && e !== root; e = e.parentElement) if(e.style && e.style.fontSize) return true;
+  return false;
+}
+const fmtPt = px => Math.round(px * 0.75 * 2) / 2;
+// টেক্সট নোডের জন্য স্টাইল বসানোর জায়গা: একমাত্র সন্তান হলে নিজের স্প্যানেই, নইলে নতুন স্প্যান
+function fmtTarget(tn, work){
+  const el = tn.parentElement;
+  if(el && el !== work && /^(SPAN|FONT)$/.test(el.tagName) && el.childNodes.length === 1){
+    if(el.hasAttribute('face')) el.removeAttribute('face');
+    return el;
+  }
+  const sp = document.createElement('span');
+  tn.parentNode.insertBefore(sp, tn); sp.appendChild(tn);
+  return sp;
+}
+
+function fmtB2U(work, S, stats){
+  const base = parseFloat(getComputedStyle(work).fontSize);
+  const shrinkPt = S.shrink / 2;
+  fmtMerge(work);
+  const conv = [], other = [];
+  for(const tn of fmtTextNodes(work)){
+    const el = tn.parentElement; if(!el) continue;
+    let isB = S.isBijoyFont(fmtFirstFamily(el));
+    // ফন্টের নাম বিজয় নয় (যেমন "Calibri;SolaimanLipi") কিন্তু লেখাটি স্পষ্টতই বিজয় ANSI
+    if(!isB && !BN_RE.test(tn.data) && BIJOY_TELL.test(tn.data)) isB = true;
+    const info = { tn, el, px: parseFloat(getComputedStyle(el).fontSize), explicit: fmtExplicitSize(el, work, base) };
+    (isB ? conv : other).push(info);
+  }
+  const blocks = new Set();
+  for(const it of conv){
+    if(!/\S/.test(it.tn.data)) continue;
+    const b = it.el.closest(FMT_BLOCK); if(b && (b === work || work.contains(b))) blocks.add(b);
+    const before = it.tn.data;
+    it.tn.data = b2u(before, stats);
+    stats.chars += before.length; stats.runs++;
+    const t = fmtTarget(it.tn, work);
+    t.style.fontFamily = fmtQ(S.uniFont);
+    if(shrinkPt && it.explicit) t.style.fontSize = Math.max(1, fmtPt(it.px) - shrinkPt) + 'pt';
+  }
+  // যে অনুচ্ছেদে/ঘরে বিজয় লেখা কনভার্ট হয়েছে, সেখানকার ইংরেজি লেখাও একই পরিমাণ ছোট করা — যাতে বাংলা-ইংরেজি একই সাইজে থাকে
+  if(shrinkPt){
+    for(const it of other){
+      if(!/\S/.test(it.tn.data) || BN_RE.test(it.tn.data) || !it.explicit) continue;
+      const b = it.el.closest(FMT_BLOCK);
+      if(!b || !blocks.has(b)) continue;
+      const t = fmtTarget(it.tn, work);
+      t.style.fontSize = Math.max(1, fmtPt(it.px) - shrinkPt) + 'pt';
+    }
+  }
+}
+function fmtU2B(work, S, stats){
+  fmtMerge(work);
+  for(const tn of fmtTextNodes(work)){
+    const el = tn.parentElement; if(!el) continue;
+    if(!BN_RE.test(tn.data)) continue;
+    if(S.isBijoyFont(fmtFirstFamily(el))) continue;
+    const segs = segmentBengali(tn.data);
+    if(segs.length === 1 && segs[0].bn){
+      const before = tn.data; tn.data = u2b(before, stats);
+      stats.chars += before.length; stats.runs++;
+      fmtTarget(tn, work).style.fontFamily = fmtQ(S.bijoy);
+      continue;
+    }
+    const frag = document.createDocumentFragment();
+    for(const sg of segs){
+      if(sg.bn){
+        const sp = document.createElement('span');
+        sp.style.fontFamily = fmtQ(S.bijoy);
+        sp.textContent = u2b(sg.t, stats);
+        stats.chars += sg.t.length; stats.runs++;
+        frag.appendChild(sp);
+      } else frag.appendChild(document.createTextNode(sg.t));
+    }
+    tn.parentNode.replaceChild(frag, tn);
+  }
+}
+function fmtConvert(from, to, dir){
+  const S = readSettings();
+  const stats = { unknown:{}, unmapped:{}, chars:0, runs:0 };
+  const work = fmtWork($(from));
+  try {
+    (dir === 'b2u' ? fmtB2U : fmtU2B)(work, S, stats);
+    $(to).innerHTML = work.innerHTML;
+  } finally { work.remove(); }
+  $(to).scrollTop = 0;
+  if(!$(from).textContent.trim() && !$(from).querySelector('img,table')){ $('fmtInfo').textContent = ''; return; }
+  if(stats.runs === 0){
+    $('fmtInfo').textContent = dir === 'b2u' ? 'কোনো বিজয় ফন্টের লেখা পাওয়া যায়নি – ফন্টের নাম মিলিয়ে দেখুন (উপরের “বিজয় ফন্টের নাম” / “আরও বিজয় ফন্ট”)।' : 'কোনো বাংলা ইউনিকোড লেখা পাওয়া যায়নি।';
+  } else showStats(stats, 'fmtInfo');
+}
+// সাইজ কমানোর ঘর মূল সেটিংসের সাথে সংযুক্ত
+$('fmtShrink').addEventListener('input', () => { $('shrinkPt').value = $('fmtShrink').value; });
+$('shrinkPt').addEventListener('input', () => { $('fmtShrink').value = $('shrinkPt').value; });
+$('fBtnToBijoy').addEventListener('click', () => fmtConvert('fmtUni', 'fmtBijoy', 'u2b'));
+$('fBtnToUni').addEventListener('click', () => fmtConvert('fmtBijoy', 'fmtUni', 'b2u'));
+$('fBtnClear').addEventListener('click', () => { $('fmtUni').innerHTML = ''; $('fmtBijoy').innerHTML = ''; $('fmtInfo').textContent = ''; });
+
+// পেস্টের পর সাফ-সুতরো করা (ফরমেট রেখে); খালি হলে প্লেসহোল্ডার ফেরানো
+for(const id of ['fmtUni','fmtBijoy']){
+  const ed = $(id);
+  ed.addEventListener('paste', () => setTimeout(() => fmtClean(ed), 0));
+  ed.addEventListener('input', () => { if(!ed.textContent.trim() && !ed.querySelector('img,table,hr')) ed.innerHTML = ''; });
+}
+
+// ফরমেটসহ কপি: HTML + সাধারণ টেক্সট একসাথে ক্লিপবোর্ডে (Word/Excel-এ পেস্ট করলে টেবিল, বোল্ড ইত্যাদি থাকবে)
+function fmtCopy(id, btn, label){
+  const ed = $(id);
+  const done = () => { btn.textContent = 'কপি হয়েছে'; setTimeout(() => btn.textContent = label, 1500); };
+  const fallback = () => {
+    const sel = getSelection(), r = document.createRange();
+    ed.focus(); r.selectNodeContents(ed); sel.removeAllRanges(); sel.addRange(r);
+    let ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    sel.removeAllRanges();
+    if(ok) done();
+  };
+  if(navigator.clipboard && window.ClipboardItem){
+    const fam = (getComputedStyle(ed).fontFamily || '').replace(/"/g, "'");
+    const html = '<div style="font-family:' + fam + '">' + ed.innerHTML + '</div>';
+    navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], { type:'text/html' }),
+      'text/plain': new Blob([ed.innerText], { type:'text/plain' })
+    })]).then(done).catch(fallback);
+  } else fallback();
+}
+$('fBtnCopyUni').addEventListener('click', e => fmtCopy('fmtUni', e.currentTarget, 'ইউনিকোড কপি'));
+$('fBtnCopyBijoy').addEventListener('click', e => fmtCopy('fmtBijoy', e.currentTarget, 'বিজয় কপি'));
 </script>
 </body>
 </html>
