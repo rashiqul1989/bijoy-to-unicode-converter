@@ -71,13 +71,18 @@ button.go:disabled{opacity:.45;cursor:not-allowed}
 .q span:first-child{word-break:break-all}.q button{border:0;background:none;color:var(--bad);cursor:pointer;font:inherit}
 .bn{font-family:var(--f-ui)}
 .sm{font-family:"SutonnyMJ","SutonnyOMJ",monospace}
+/* বিজয় বক্স: ইংরেজি অংশ আলাদা ফন্টে দেখায় */
+.bbox{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;color:var(--ink);line-height:1.5}
+.bbox:empty::before{content:attr(data-placeholder);color:#777;font-family:system-ui,sans-serif;pointer-events:none}
+#txtUni,#fmtUni{font-family:"Kalpurush","SolaimanLipi","Nirmala UI",serif}
+.bbox .en{font-family:"Times New Roman",Times,serif}
 
 /* টেক্সট কনভার্টার (দুই প্যানেল + মাঝখানে বাটন) */
 .tc{display:grid;grid-template-columns:1fr 180px 1fr;gap:0;align-items:start}
 .tbox{background:#EDEFF2;border-radius:8px;padding:14px}
 .tbox h2{margin:0 0 10px;font-size:1.5rem;color:var(--brand);text-shadow:1px 1px 2px rgba(0,0,0,.25)}
-.tbox textarea{display:block;width:100%;height:340px;min-height:240px;background:#fff;border:1px solid #BCC3CC;border-radius:4px;padding:8px 10px;font-size:1.05rem;resize:vertical}
-.tbox textarea:focus{outline:0;border:2px solid #111;padding:7px 9px}
+.tbox textarea,.tbox .bbox{display:block;width:100%;height:340px;min-height:240px;background:#fff;border:1px solid #BCC3CC;border-radius:4px;padding:8px 10px;font-size:1.05rem;resize:vertical}
+.tbox textarea:focus,.tbox .bbox:focus{outline:0;border:2px solid #111;padding:7px 9px}
 .tmid{display:flex;flex-direction:column;gap:10px;padding:150px 14px 0}
 .tmid button{display:flex;align-items:center;justify-content:center;gap:12px;font:inherit;font-size:1.05rem;border-radius:5px;padding:7px 10px;cursor:pointer;width:100%}
 .tmid .pri{background:var(--brand);color:#fff;border:1px solid var(--brand-hover)}
@@ -126,7 +131,7 @@ button.sm2{padding:3px 10px;font-size:.85rem}
   .tbox{display:flex;flex-direction:column;min-height:0;padding:10px 12px}
   #paneFile .tbox{min-height:0}
   .tbox h2{font-size:1.25rem;margin:0 0 6px;flex:none}
-  .tbox textarea{flex:1;height:auto;min-height:0;resize:none}
+  .tbox textarea,.tbox .bbox{flex:1;height:auto;min-height:0;resize:none}
   .tbox .drop{padding:12px 10px;flex:none}
   .drop strong{font-size:1rem}
   .drop small{font-size:.8rem;line-height:1.4;display:block}
@@ -260,7 +265,7 @@ button.sm2{padding:3px 10px;font-size:.85rem}
         </div>
         <div class="tbox">
           <h2>বিজয়</h2>
-          <textarea id="txtBijoy" class="sm" spellcheck="false" aria-label="বিজয় লেখা" placeholder="বিজয় থেকে ইউনিকোডে লেখা কনভার্ট করতে চাইলে বিজয় ফন্টের লেখা কপি করে এখানে দিন।"></textarea>
+          <div id="txtBijoy" class="bbox sm" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false" aria-label="বিজয় লেখা" data-placeholder="বিজয় থেকে ইউনিকোডে লেখা কনভার্ট করতে চাইলে বিজয় ফন্টের লেখা কপি করে এখানে দিন।"></div>
         </div>
       </div>
       <p id="txtInfo" class="meta" style="color:var(--muted);font-size:.9rem"></p>
@@ -316,7 +321,7 @@ const B2U = {
   // যুক্তাক্ষর
   '\u00FF':'ক্ষ','\u00C1':'জ্ঞ','\u00B3':'ক্ত','\u00B5':'ক্র','\u00BD':'ঙ্গ','\u00DC':'ন্ধ',
   '\u00CE':'ত্র','\u00CB':'ত্ত','\u00DB':'ন্ড','\u00E0':'ণ্ড','\u00AE':'ষ'+H,'\u00EB':'ল্ট','\u00C8':'ণ্ট','\u00D7':'দ্ধ','\u00D8':'দ্ব',
-  '\u00C2':'ঞ্চ','\u00C4':'ঞ্জ','\u00F3':'ষ্ট','\u00F4':'ষ্ঠ',
+  '\u00C2':'ঞ্চ','\u00C4':'ঞ্জ','\u00F3':'ষ্ট','\u00F4':'ষ্ঠ','\u00BC':'ঙ্ক','\u00F2':'ষ্ণ',
   // আরও যুক্তাক্ষর/গ্লিফ (SutonnyMJ)
   '\u00A6':H+'ব','\u00A1':H+'ব','\u0178':H+'ব','\u00A7':'ম','\u00F7':'স্ট','\u0153':H+'ন','\u00DD':'ন্স',
   '\u00F8':H+'ল','\u00AC':H+'ল','\u00BF':'ত্র','\u00AB':H+'র','\u00A5':H+'ম','\u2022':'ঙ'+H,
@@ -348,7 +353,7 @@ const U2B = {
 const CONJ_R_BASE = {
   'ক্ষ':'\u00FF','জ্ঞ':'\u00C1','ক্ত':'\u00B3','ক্র':'\u00B5','ঙ্গ':'\u00BD','ন্ধ':'\u00DC',
   'ত্র':'\u00CE','ত্ত':'\u00CB','ণ্ড':'\u00D0','ন্ড':'\u00DB','ণ্ট':'\u00C8','দ্ধ':'\u00D7','দ্ব':'\u00D8',
-  'ঞ্চ':'\u00C2','ঞ্জ':'\u00C4','ষ্ট':'\u00F3','ষ্ঠ':'\u00F4'
+  'ঞ্চ':'\u00C2','ঞ্জ':'\u00C4','ষ্ট':'\u00F3','ষ্ঠ':'\u00F4','ঙ্ক':'\u00BC','ষ্ণ':'\u00F2'
 };
 // B2U-র সব "ব্যঞ্জন্‌+হসন্ত+ব্যঞ্জন" যুক্তাক্ষর উল্টো ম্যাপেও যোগ (যেগুলো আগে থেকে নেই): যেমন স্ট, ক্স, ল্ট, ল্প, ক্ট, হ্ন, হ্ম
 Object.keys(B2U).forEach(g=>{
@@ -364,8 +369,8 @@ function phalaGlyph(x, prev){
   if(x==='\u09B2') return '\u00F8';
   return null;
 }
-const HALF = { 'ন':'\u203A','স':'\u00AF','ম':'\u00A4','চ':'\u201D' };
-const ALT  = { 'মম':'\u00A7','মভ':'\u00A2','মপ':'\u00FA','মব':'^','নত':'\u00CD','সত':'\u00CD','সথ':'\u2019' };
+const HALF = { 'ন':'\u203A','স':'\u00AF','ম':'\u00A4','চ':'\u201D','ষ':'\u00AE','ঙ':'\u2022' };
+const ALT  = { 'মম':'\u00A7','মভ':'\u00A2','মপ':'\u00FA','মব':'^','নত':'\u00CD','সত':'\u00CD','সথ':'\u2019','সক':'\u2039','ষক':'\u2039' };
 const RA_STEM = 'গঘপফবভমযশষসহধনখঝচজ';
 const KARSET = new Set(['া','ি','ী','ু','ূ','ৃ','ে','ৈ','ো','ৌ','ৗ']);
 
@@ -394,7 +399,7 @@ function rebuildMaps(customText){
 
 
 /* ===== বিজয় ফন্টে লেখা ইংরেজি শব্দ চেনা ও অক্ষত রাখা ===== */
-const EN_WORDS = new Set(['a','access','an','and','android','app','application','applications','apps','arabic','are','as','assistant','at','autocad','bangla','bangladesh','basic','bba','be','browser','browsing','bsc','buet','by','cd','cgpa','civil','cleaner','clerk','client','cloud','communication','computer','computers','cook','corel','cse','css','cuet','data','database','department','dept','design','developer','dhaka','diploma','director','disk','doc','docx','draw','drive','driver','duet','dvd','e-mail','ece','eee','electrical','electronic','electronics','email','engineer','engineering','english','entry','excel','executive','facebook','file','files','folder','folders','for','from','gazipur','google','gpa','grade','graphic','graphics','guard','hardware','hindi','hr','hsc','html','ict','illustrator','in','information','internet','ios','is','it','java','keyboard','kuet','lab','laboratory','lan','linux','login','logout','manager','mba','mechanical','mme','mobile','monitor','mouse','ms','msc','mysql','network','networking','no','not','of','office','officer','offline','ok','on','online','operator','or','oracle','outlook','password','pay','pdf','peon','phd','photocopier','photoshop','php','powerpoint','ppt','printer','program','programmer','programming','python','ruet','scale','scanner','science','secretary','security','server','smartphone','software','sql','ssc','system','systems','technical','technician','technology','that','the','this','to','type','typing','typist','urdu','usb','username','wan','was','web','website','windows','with','word','xls','xlsx','yes','youtube']);
+const EN_WORDS = new Set(['bachelor','architecture','relevant','branch','university','institution','degree','equivalent','recognized','master','science','technology','arts','commerce','business','administration','a','access','an','and','android','app','application','applications','apps','arabic','are','as','assistant','at','autocad','bangla','bangladesh','basic','bba','be','browser','browsing','bsc','buet','by','cd','cgpa','civil','cleaner','clerk','client','cloud','communication','computer','computers','cook','corel','cse','css','cuet','data','database','department','dept','design','developer','dhaka','diploma','director','disk','doc','docx','draw','drive','driver','duet','dvd','e-mail','ece','eee','electrical','electronic','electronics','email','engineer','engineering','english','entry','excel','executive','facebook','file','files','folder','folders','for','from','gazipur','google','gpa','grade','graphic','graphics','guard','hardware','hindi','hr','hsc','html','ict','illustrator','in','information','internet','ios','is','it','java','keyboard','kuet','lab','laboratory','lan','linux','login','logout','manager','mba','mechanical','mme','mobile','monitor','mouse','ms','msc','mysql','network','networking','no','not','of','office','officer','offline','ok','on','online','operator','or','oracle','outlook','password','pay','pdf','peon','phd','photocopier','photoshop','php','powerpoint','ppt','printer','program','programmer','programming','python','ruet','scale','scanner','science','secretary','security','server','smartphone','software','sql','ssc','system','systems','technical','technician','technology','that','the','this','to','type','typing','typist','urdu','usb','username','wan','was','web','website','windows','with','word','xls','xlsx','yes','youtube']);
 const EN_ACRONYMS = new Set(['pdf','ssc','hsc','ict','cse','eee','ece','mme','bba','mba','msc','bsc','phd','gpa','cgpa','duet','buet','kuet','ruet','cuet','usb','lan','wan','css','html','xml','json','sql','php','url','http','https','ftp','dvd','cpu','gpu','ram','rom','ssd','hdd','pdf','ppt','xls','xlsx','docx','doc','csv','txt','nid','tin','vat','bin','tax','ugc','ceo','cto','cfo','hr','ac','tv','pc','id','atm','sms','otp','pin','faq','ngo','sdg','wifi','gps','led','lcd','ups','cctv','app','api','ios','os','ip','dns','vpn','iso','ieee','cad','autocad','excel','word','mp3','mp4','jpg','jpeg','png','gif','bd','com','org','net','edu','gov','ac','tk','bdt','usd','eur','gbp2','ltd','pvt','plc','dept','prof','dr','eng','md','mr','mrs','ms','fax','pabx','irm','ict','erp','mis','lms','sap']);
 let EN_EXTRA = new Set();
 const EN_MARK = '\uE100';
@@ -463,6 +468,7 @@ function b2u(s, stats){
     i++;
   }
   out = out.replace(/\u09CD{2,}/g, H); // ¤+œ-এর মতো দ্বিগুণ হসন্ত এক করা
+  out = out.replace(/([\u09C1-\u09C3])\u09CD\u09AF/g, '\u09CD\u09AF$1'); // b~¨ → ন্যূ
   // রেফ: ক্লাস্টারের পরে আসা রেফ চিহ্ন ক্লাস্টারের আগে র্ হয়ে বসে
   out = out.replace(RE_REPH, (m, cl, kars) => 'র' + H + cl + kars);
   out = out.replace(/\uE000/g, 'র' + H);
@@ -545,7 +551,12 @@ function u2b(s, stats){
         else post += U2B[k];
         j++;
       }
-      out += pre + clusterToBijoy(cons, stats) + (reph ? '\u00A9' : '') + post;
+      let g = clusterToBijoy(cons, stats);
+      // য-ফলার সাথে ু/ূ/ৃ থাকলে বিজয়ে কার আগে, য-ফলা পরে (ন্যূ = b~¨)
+      if(g.length > 1 && g.endsWith('\u00A8') && post && 'y~\u201E'.includes(post[0])){ g = g.slice(0,-1) + post[0] + '\u00A8'; post = post.slice(1); }
+      // স্কু / ষ্কু-তে ু-কারের অন্য রূপ (¯‹z)
+      if(g.endsWith('\u2039') && post.startsWith('y')) post = 'z' + post.slice(1);
+      out += pre + g + (reph ? '\u00A9' : '') + post;
       i = j;
       continue;
     }
@@ -809,6 +820,15 @@ const isPlainTextRun = r => {
   return t > 0;
 };
 function runText(r){ let s=''; for(const c of r.children) if(c.namespaceURI===W && c.localName==='t') s += c.textContent; return s; }
+/* ===== বিজয়ে ইংরেজি Times New Roman; ইউনিকোডে সবকিছু ইউনিকোড ফন্ট ===== */
+const EN_FONT = 'Times New Roman';
+const HAS_EN = /[A-Za-z0-9]/;
+const HAS_TEXT = /\S/; // বিজয়ে রূপান্তরে বাংলা ছাড়া সব দৃশ্যমান অক্ষর Times New Roman
+const SYMBOL_FONT = /wingdings|webdings|symbol/i; // প্রতীক ফন্টের অক্ষর বদলানো যাবে না
+const isEnText = t => HAS_EN.test(t) && !BN_RE.test(t);
+// b2u-র ফলাফলকে ইংরেজি ও অন্য অংশে ভাগ (বিজয় অঙ্ক বাংলা হয়ে যায়, তাই বাকি ল্যাটিন লেখাই ইংরেজি)
+const splitEnglish = t => t.split(/([A-Za-z0-9]*[A-Za-z][A-Za-z0-9@._\/:+&'\-]*)/).map((x,i)=>({t:x, en:i%2===1})).filter(p=>p.t);
+
 function setRunText(r, text){
   const doc = r.ownerDocument;
   for(const c of [...r.children]) if(c.namespaceURI===W && c.localName==='t') r.removeChild(c);
@@ -911,23 +931,31 @@ function convertPart(doc, info, dir, S, stats){
         copyProp(rp,'sz','szCs');
       }
     }
+    // বাকি সব রান (ইংরেজিসহ) ইউনিকোড ফন্টে; প্রতীক ফন্ট অপরিবর্তিত
+    for(const r of [...doc.getElementsByTagNameNS(W,'r')]){
+      if(!convRuns.has(r) && !SYMBOL_FONT.test(effectiveFont(r, info, S)||'')) setFont(r, S.uniFont);
+    }
     // সব রান রূপান্তরের পরে অনুচ্ছেদ-চিহ্নের (pPr/rPr) বিজয় ফন্টও ইউনিকোড ফন্টে বদলানো
     for(const prp of [...doc.getElementsByTagNameNS(W,'rPr')]){
       if(!prp.parentNode || prp.parentNode.localName !== 'pPr') continue;
       const rf = child(prp,'rFonts'); if(!rf) continue;
       const f = wattr(rf,'ascii') || wattr(rf,'hAnsi') || wattr(rf,'cs');
       if(f && S.isBijoyFont(f)){
-        for(const a of ['ascii','hAnsi','cs','eastAsia']) rf.setAttributeNS(W,'w:'+a,S.uniFont);
+        setRFontsAll(rf, S.uniFont);
         const z = szOf(prp); if(S.shrink && z) setSizeVal(prp, z - S.shrink);
       }
     }
   } else {
-    const plain = r => true;
+    splitMixedRuns(doc);
     mergeRuns(doc, r => !S.isBijoyFont(effectiveFont(r, info, S)));
     for(const r of [...doc.getElementsByTagNameNS(W,'r')]){
       if(!isPlainTextRun(r)) continue;
       const text = runText(r);
-      if(!BN_RE.test(text)) continue;
+      if(!BN_RE.test(text)){
+        const f = effectiveFont(r, info, S) || '';
+        if(HAS_TEXT.test(text) && !S.isBijoyFont(f) && !SYMBOL_FONT.test(f)) setFont(r, EN_FONT);
+        continue;
+      }
       if(S.isBijoyFont(effectiveFont(r, info, S))) continue;
       const segs = segmentBengali(text);
       const par = r.parentNode;
@@ -939,7 +967,7 @@ function convertPart(doc, info, dir, S, stats){
           const rp = ensureRPr(nr);
           copyPropBack(rp,'szCs','sz'); copyPropBack(rp,'bCs','b'); copyPropBack(rp,'iCs','i');
           stats.chars += sg.t.length;
-        } else setRunText(nr, sg.t);
+        } else { setRunText(nr, sg.t); if(HAS_TEXT.test(sg.t) && !SYMBOL_FONT.test(effectiveFont(r, info, S)||'')) setFont(nr, EN_FONT); }
         par.insertBefore(nr, r);
       }
       par.removeChild(r);
@@ -948,16 +976,41 @@ function convertPart(doc, info, dir, S, stats){
   }
 }
 
+function setRFontsAll(rf, name){
+  for(const a of ['asciiTheme','hAnsiTheme','cstheme','eastAsiaTheme']) rf.removeAttributeNS(W,a);
+  for(const a of ['ascii','hAnsi','cs','eastAsia']) rf.setAttributeNS(W,'w:'+a,name);
+}
+// স্টাইলের সব ফন্ট (ডিফল্টসহ) → ইউনিকোড ফন্ট; প্রতীক ফন্ট বাদ
 function retargetStyleFonts(doc, S){
-  let n = 0;
+  const getOrAdd = (el, name) => {
+    let c = child(el, name);
+    if(!c){ c = wel(doc, name); el.insertBefore(c, el.firstChild); }
+    return c;
+  };
+  const rpr = getOrAdd(getOrAdd(getOrAdd(doc.documentElement,'docDefaults'),'rPrDefault'),'rPr');
+  getOrAdd(rpr,'rFonts');
   for(const rf of doc.getElementsByTagNameNS(W,'rFonts')){
-    const f = wattr(rf,'ascii') || wattr(rf,'hAnsi') || wattr(rf,'cs');
-    if(f && S.isBijoyFont(f)){
-      for(const a of ['ascii','hAnsi','cs','eastAsia']) rf.setAttributeNS(W,'w:'+a,S.uniFont);
-      n++;
-    }
+    const f = wattr(rf,'ascii') || wattr(rf,'hAnsi') || wattr(rf,'cs') || '';
+    if(!SYMBOL_FONT.test(f)) setRFontsAll(rf, S.uniFont);
   }
-  return n;
+  return 1;
+}
+// ট্যাব/লাইন-ব্রেকসহ রানকে আলাদা রানে ভাগ, যাতে ভেতরের লেখাও রূপান্তরিত হয়
+function splitMixedRuns(doc){
+  for(const r of [...doc.getElementsByTagNameNS(W,'r')]){
+    if(r.namespaceURI !== W) continue;
+    const body = [...r.children].filter(c => !(c.namespaceURI===W && c.localName==='rPr'));
+    if(body.length < 2 || !body.some(c => c.namespaceURI===W && c.localName==='t')) continue;
+    if(!body.every(c => c.namespaceURI===W && /^(t|tab|br|cr|noBreakHyphen|softHyphen|lastRenderedPageBreak)$/.test(c.localName))) continue;
+    const rp = child(r,'rPr');
+    for(const c of body){
+      const nr = wel(doc,'r');
+      if(rp) nr.appendChild(rp.cloneNode(true));
+      nr.appendChild(c);
+      r.parentNode.insertBefore(nr, r);
+    }
+    r.parentNode.removeChild(r);
+  }
 }
 
 async function convertDocx(file, dir){
@@ -987,13 +1040,14 @@ async function convertDocx(file, dir){
     }
     // নম্বরের লেবেল (বিজয় ফন্টে থাকে) লেখার সাথে মিলিয়ে একই পরিমাণ ছোট করা
     const ne = byName['word/numbering.xml'];
-    if(ne && S.shrink){
+    if(ne){
       const nd = parseXml(await entryData(ne)); let ch = false;
       for(const rp of nd.getElementsByTagNameNS(W,'rPr')){
         if(!rp.parentNode || rp.parentNode.localName !== 'lvl') continue;
         const rf = child(rp,'rFonts'); const f = rf && (wattr(rf,'ascii') || wattr(rf,'hAnsi') || wattr(rf,'cs'));
         const z = szOf(rp);
-        if(f && S.isBijoyFont(f) && z){ setSizeVal(rp, z - S.shrink); ch = true; }
+        if(f && S.isBijoyFont(f)){ if(z && S.shrink){ setSizeVal(rp, z - S.shrink); ch = true; } }
+        else if(rf && !SYMBOL_FONT.test(f||'')){ setRFontsAll(rf, S.uniFont); ch = true; }
       }
       if(ch) ne.newData = serializeXml(nd);
     }
@@ -1043,34 +1097,35 @@ async function convertXlsx(file, dir){
   // একটি <si>/<is> রূপান্তর; বদল না হলে null
   function conv(si, fe){
     const doc = si.ownerDocument, cf = fnm(fe);
-    if(dir === 'b2u'){
-      const n = si.cloneNode(true); let hit = false;
-      const runs = kids(n,'r');
-      if(runs.length){
-        for(const r of runs){
-          if(!S.isBijoyFont(rfNameOf(r) || cf)) continue;
-          const t = kids(r,'t')[0]; if(!t) continue;
-          stats.chars += t.textContent.length; setT(t, b2u(t.textContent, stats)); setRFont(r, S.uniFont); hit = true;
-        }
-      } else if(S.isBijoyFont(cf)){
-        const t = kids(n,'t')[0];
-        if(t){ stats.chars += t.textContent.length; setT(t, b2u(t.textContent, stats)); hit = true; }
-      }
-      return hit ? n : null;
-    }
-    // u2b: সাধারণ স্ট্রিংকে রান-এ রূপ দিয়ে বাংলা অংশ আলাদা করা
     const n = si.cloneNode(true); let hit = false;
     let runs = kids(n,'r');
     if(!runs.length){
-      const t = kids(n,'t')[0]; if(!t || !BN_RE.test(t.textContent)) return null;
+      const t = kids(n,'t')[0]; if(!t) return null;
+      const x = t.textContent;
+      const need = dir === 'b2u' ? S.isBijoyFont(cf) : (BN_RE.test(x) || HAS_TEXT.test(x));
+      if(!need || SYMBOL_FONT.test(cf||'')) return null;
       const r = mk(doc,'r'); r.appendChild(rprFromFont(doc, fe)); r.appendChild(t); n.insertBefore(r, n.firstChild); runs = [r];
     }
     for(const r of runs){
-      const t = kids(r,'t')[0]; if(!t || !BN_RE.test(t.textContent)) continue;
-      if(S.isBijoyFont(rfNameOf(r) || cf)) continue;
-      for(const sg of segmentBengali(t.textContent)){
-        const nr = r.cloneNode(true); const nt = kids(nr,'t')[0];
-        if(sg.bn){ stats.chars += sg.t.length; setT(nt, u2b(sg.t, stats)); setRFont(nr, S.bijoy); } else setT(nt, sg.t);
+      const t = kids(r,'t')[0]; if(!t) continue;
+      const font = rfNameOf(r) || cf, x = t.textContent;
+      if(SYMBOL_FONT.test(font||'')) continue;
+      let parts = null; // {t, font}
+      if(dir === 'b2u' && S.isBijoyFont(font)){
+        stats.chars += x.length;
+        parts = [{t:b2u(x, stats), font:S.uniFont}];
+      } else if(!S.isBijoyFont(font)){
+        if(dir === 'u2b' && BN_RE.test(x)){
+          parts = segmentBengali(x).map(sg => {
+            if(!sg.bn) return {t:sg.t, font: HAS_TEXT.test(sg.t) ? EN_FONT : null};
+            stats.chars += sg.t.length; return {t:u2b(sg.t, stats), font:S.bijoy};
+          });
+        } else if(dir === 'u2b' && HAS_TEXT.test(x)) parts = [{t:x, font:EN_FONT}];
+      }
+      if(!parts) continue;
+      for(const p of parts){
+        const nr = r.cloneNode(true);
+        setT(kids(nr,'t')[0], p.t); if(p.font) setRFont(nr, p.font);
         r.parentNode.insertBefore(nr, r);
       }
       r.parentNode.removeChild(r); hit = true;
@@ -1101,9 +1156,24 @@ async function convertXlsx(file, dir){
   if(sstDoc && sis.length !== +sstDoc.documentElement.getAttribute('uniqueCount')){
     sstDoc.documentElement.setAttribute('uniqueCount', sis.length); sstE.newData = serializeXml(sstDoc);
   }
-  if(dir === 'b2u' && stDoc && stats.runs){ // স্টাইলের বিজয় ফন্ট → ইউনিকোড ফন্ট
-    for(const f of fonts) if(S.isBijoyFont(fnm(f))){ kids(f,'name')[0].setAttribute('val', S.uniFont); kids(f,'scheme').forEach(x => f.removeChild(x)); }
+  // b2u: সব ফন্ট → ইউনিকোড ফন্ট। u2b: বিজয় নয় এমন স্টাইল ফন্ট → Times New Roman (সংখ্যার ঘরসহ)
+  const target = dir === 'b2u' ? S.uniFont : EN_FONT;
+  const swap = n => { const v = n.getAttribute('val') || ''; return !SYMBOL_FONT.test(v) && (dir === 'b2u' || !S.isBijoyFont(v)); };
+  if(stDoc){
+    for(const f of stDoc.getElementsByTagNameNS(SN,'font')){
+      const nm = kids(f,'name')[0]; if(!nm || !swap(nm)) continue;
+      nm.setAttribute('val', target); kids(f,'scheme').forEach(x => f.removeChild(x));
+    }
     by['xl/styles.xml'].newData = serializeXml(stDoc);
+  }
+  if(dir === 'b2u'){
+    const sweep = doc => { let ch = false; for(const rf of doc.getElementsByTagNameNS(SN,'rFont')) if(swap(rf)){ rf.setAttribute('val', target); ch = true; } return ch; };
+    if(sstDoc && sweep(sstDoc)) sstE.newData = serializeXml(sstDoc);
+    for(const e of entries){
+      if(!/^xl\/worksheets\/[^/]+\.xml$/.test(e.name)) continue;
+      const doc = parseXml(e.newData || await entryData(e));
+      if(sweep(doc)) e.newData = serializeXml(doc);
+    }
   }
   const blob = await writeZip(entries);
   return { blob: new Blob([blob], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), stats };
@@ -1208,7 +1278,7 @@ $('btnConvert').addEventListener('click', async () => {
 $('btnReset').addEventListener('click', () => {
   pending = []; done = []; renderQueue(); resetResults(); fileInput.value = '';
   $('btnZipAll').disabled = true; $('progress').textContent = '';
-  $('txtUni').value = ''; $('txtBijoy').value = ''; $('txtInfo').textContent = '';
+  $('txtUni').value = ''; $('txtBijoy').innerHTML = ''; $('txtInfo').textContent = '';
   $('fmtUni').innerHTML = ''; $('fmtBijoy').innerHTML = ''; $('fmtInfo').textContent = '';
 });
 function resetResults(){ $('results').innerHTML = '<div class="meta empty" style="color:var(--muted)">কনভার্ট করা ফাইল এখানে আসবে।</div>'; }
@@ -1298,23 +1368,192 @@ function showStats(stats, id){
 }
 $('btnToBijoy').addEventListener('click', () => {
   const stats = { unknown:{}, unmapped:{} };
-  $('txtBijoy').value = segmentBengali($('txtUni').value).map(sg => sg.bn ? u2b(sg.t, stats) : sg.t).join('');
+  setBijoy(segmentBengali($('txtUni').value).map(sg => sg.bn ? {t:u2b(sg.t, stats)} : {t:sg.t, en:/\S/.test(sg.t)}));
   showStats(stats);
 });
 $('btnToUni').addEventListener('click', () => {
   const stats = { unknown:{}, unmapped:{} };
-  $('txtUni').value = b2u($('txtBijoy').value, stats);
+  // ইংরেজি হিসেবে চিহ্নিত অংশ যেমন আছে তেমন থাকে; শুধু বিজয় অংশ কনভার্ট হয়
+  $('txtUni').value = getBijoy().map(p => p.en ? p.t : b2u(p.t, stats)).join('');
   showStats(stats);
 });
-$('btnClear').addEventListener('click', () => { $('txtUni').value = ''; $('txtBijoy').value = ''; $('txtInfo').textContent = ''; });
+$('btnClear').addEventListener('click', () => { $('txtUni').value = ''; $('txtBijoy').innerHTML = ''; $('txtInfo').textContent = ''; });
+// Word-এ পেস্ট করলে বাংলা ও ইংরেজি দুটোই ইউনিকোড ফন্ট পায় (প্রতীক ফন্ট বাদ)
+function uniClipHtml(html, font){
+  const d = document.createElement('template'); d.innerHTML = html;
+  for(const el of d.content.querySelectorAll('*')){
+    if(SYMBOL_FONT.test(el.style.fontFamily)) continue;
+    if(!el.style.fontFamily) continue;
+    const q = fmtQ(font);
+    el.setAttribute('style', el.getAttribute('style') + ';mso-ascii-font-family:' + q + ';mso-hansi-font-family:' + q + ';mso-bidi-font-family:' + q);
+  }
+  return d.innerHTML;
+}
 function copyFrom(id, btn, label){
   const el = $(id);
   const done = () => { btn.textContent = 'কপি হয়েছে'; setTimeout(() => btn.textContent = label, 1500); };
-  (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject())
+  const html = uniClipHtml('<div style="white-space:pre-wrap"><span style="font-family:' + fmtQ(readSettings().uniFont) + '">' + el.value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>') + '</span></div>', readSettings().uniFont);
+  (navigator.clipboard && window.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({
+    'text/html': new Blob([html], { type:'text/html' }),
+    'text/plain': new Blob([el.value], { type:'text/plain' })
+  })]) : Promise.reject())
     .then(done).catch(() => { el.select(); document.execCommand('copy'); done(); });
 }
 $('btnCopyUni').addEventListener('click', e => copyFrom('txtUni', e.currentTarget, 'ইউনিকোড কপি'));
-$('btnCopyBijoy').addEventListener('click', e => copyFrom('txtBijoy', e.currentTarget, 'বিজয় কপি'));
+$('btnCopyBijoy').addEventListener('click', e => copyBijoy(e.currentTarget, 'বিজয় কপি'));
+
+/* ===== বিজয় বক্স: {t: লেখা, en: ইংরেজি কিনা} টুকরো হিসেবে লেখা/পড়া ===== */
+function setBijoy(parts){
+  const box = $('txtBijoy'); box.innerHTML = '';
+  for(const p of parts){
+    if(!p.en){ box.appendChild(document.createTextNode(p.t)); continue; }
+    const sp = document.createElement('span'); sp.className = 'en'; sp.textContent = p.t; box.appendChild(sp);
+  }
+}
+function getBijoy(){
+  const parts = [];
+  const add = (t, en) => { const l = parts[parts.length-1]; if(l && l.en === en) l.t += t; else parts.push({t, en}); };
+  const walk = (node, en) => {
+    for(const c of node.childNodes){
+      if(c.nodeType === 3) add(c.data, en);
+      else if(c.nodeName === 'BR'){ if(c.nextSibling) add('\n', false); }
+      else if(c.nodeType === 1){
+        if((c.nodeName === 'DIV' || c.nodeName === 'P') && parts.length && !parts[parts.length-1].t.endsWith('\n')) add('\n', false);
+        walk(c, en || c.classList.contains('en'));
+      }
+    }
+  };
+  walk($('txtBijoy'), false);
+  return parts;
+}
+/* ===== পেস্ট করা লেখার ইংরেজি অংশ চেনা ===== */
+function joinParts(list){
+  const out = [];
+  for(const p of list){
+    if(!p.t) continue;
+    const l = out[out.length-1];
+    if(l && l.en === p.en) l.t += p.t; else out.push({t:p.t, en:p.en});
+  }
+  return out;
+}
+// Word ইত্যাদি থেকে কপি করলে ফন্টের নাম দেখে: বিজয় ফন্ট নয় = ইংরেজি। বিজয় ফন্ট না পাওয়া গেলে null।
+function partsFromHtml(html){
+  if(!html) return null;
+  // স্ক্রিপ্ট ও বাইরের কিছু লোড বন্ধ রেখে আলাদা ফ্রেমে HTML বসিয়ে ফন্ট পড়া
+  const f = document.createElement('iframe');
+  f.setAttribute('sandbox', 'allow-same-origin');
+  f.style.cssText = 'position:absolute;left:-99999px;width:800px;height:600px;visibility:hidden';
+  document.body.appendChild(f);
+  try {
+    const d = f.contentDocument, win = f.contentWindow;
+    d.open(); d.write('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">' + html); d.close();
+    const S = readSettings(), list = [];
+    let found = false, text = '';
+    const add = (t, en) => { list.push({t, en}); text = t; };
+    const newline = () => { if(list.length && !text.endsWith('\n')) add('\n', false); };
+    const walk = node => {
+      for(const c of node.childNodes){
+        if(c.nodeType === 3){
+          const el = c.parentElement, cs = win.getComputedStyle(el);
+          let t = cs.whiteSpace.startsWith('pre') ? c.data.replace(/\r\n?/g, '\n') : c.data.replace(/[ \t\r\n]+/g, ' ');
+          if(!list.length || text.endsWith('\n')) t = t.replace(/^ +/, '');
+          if(!t) continue;
+          t = t.replace(/\u00A0/g, ' ');
+          const fam = (cs.fontFamily || '').split(',')[0].replace(/^[\s"']+|[\s"']+$/g, '');
+          const bijoy = S.isBijoyFont(fam) || BIJOY_TELL.test(t);
+          if(S.isBijoyFont(fam) && t.trim()) found = true;
+          add(t, !bijoy && !BN_RE.test(t) && /\S/.test(t));
+        } else if(c.nodeType === 1){
+          if(/^(STYLE|SCRIPT|TITLE|XML)$/i.test(c.nodeName) || win.getComputedStyle(c).display === 'none') continue;
+          if(c.nodeName === 'BR'){ add('\n', false); continue; }
+          const block = /^(P|DIV|LI|TR|H[1-6]|TABLE|UL|OL|BLOCKQUOTE|PRE)$/.test(c.nodeName);
+          if(block) newline();
+          walk(c);
+          if(block) newline();
+          else if(/^(TD|TH)$/.test(c.nodeName) && c.nextElementSibling) add('\t', false);
+        }
+      }
+    };
+    walk(d.body);
+    if(!found) return null;
+    const out = joinParts(list);
+    if(out.length) out[out.length-1].t = out[out.length-1].t.replace(/\n+$/, '');
+    return out.filter(p => p.t);
+  } finally { f.remove(); }
+}
+// ফন্টের তথ্য না থাকলে (Notepad ইত্যাদি) পরিচিত ইংরেজি শব্দ ও সংক্ষিপ্ত রূপ দেখে চেনা
+function partsFromPlain(text){
+  const toks = text.split(/(\s+|[\/()\[\]"“”,;:!?])/).filter(Boolean).map(t => {
+    const core = t.replace(/^['‘.\-]+|['’.\-]+$/g, '');
+    const pieces = core.split('-');
+    const en = !!core && (URL_RE.test(core) || /^[A-Z]\.[A-Z][a-z]+\.?$/.test(core) || pieces.every(isEnglishToken));
+    return {t, en, core, sep: /^(\s+|[\/()\[\]"“”,;:!?])$/.test(t)};
+  });
+  const words = toks.filter(x => !x.sep);
+  words.forEach((w, i) => {
+    const prev = words[i-1], next = words[i+1];
+    // in, of, or... শুধু দুই পাশে/এক পাশে ইংরেজি থাকলে
+    if(!w.en && /^(a|an|in|of|on|or|to|and|the|for|at|by|is)$/.test(w.core) && ((prev && prev.en) || (next && next.en))) w.en = true;
+    // CGPA 4.5 – সংক্ষিপ্ত রূপের পরের সংখ্যা ইংরেজি
+    if(prev && /^C?GPA$/i.test(prev.core) && /^\d+(\.\d+)?$/.test(w.core)) w.en = true;
+  });
+  // দুটি ইংরেজি শব্দের মাঝের ফাঁক/চিহ্নও ইংরেজি
+  toks.forEach((x, i) => {
+    if(!x.sep || x.t.includes('\n')) return;
+    let a = i-1, b = i+1;
+    while(a >= 0 && toks[a].sep) a--;
+    while(b < toks.length && toks[b].sep) b++;
+    if(a >= 0 && b < toks.length && toks[a].en && toks[b].en) x.en = true;
+  });
+  return joinParts(toks);
+}
+// পেস্ট করা লেখা সাধারণ টেক্সট হিসেবে বসে, ইংরেজি অংশের ভেতরে ঢোকে না
+$('txtBijoy').addEventListener('paste', e => {
+  e.preventDefault();
+  const box = $('txtBijoy'), text = (e.clipboardData.getData('text/plain') || '').replace(/\r\n?/g, '\n');
+  const parts = partsFromHtml(e.clipboardData.getData('text/html')) || partsFromPlain(text);
+  if(!parts.length) return;
+  const sel = getSelection(); if(!sel.rangeCount) return;
+  const r = sel.getRangeAt(0); r.deleteContents();
+  if(!box.textContent){ box.innerHTML = ''; r.setStart(box, 0); }
+  const node = document.createDocumentFragment();
+  for(const p of parts){
+    const t = document.createTextNode(p.t);
+    if(!p.en){ node.appendChild(t); continue; }
+    const sp = document.createElement('span'); sp.className = 'en'; sp.appendChild(t); node.appendChild(sp);
+  }
+  const last = node.lastChild;
+  const host = r.startContainer.nodeType === 3 ? r.startContainer.parentElement : r.startContainer;
+  const en = host.closest('.en');
+  if(en && box.contains(en)){
+    const tail = document.createRange(); tail.setStart(r.startContainer, r.startOffset); tail.setEndAfter(en);
+    const rest = tail.extractContents(); en.after(node, rest);
+    box.querySelectorAll('.en:empty').forEach(x => x.remove());
+  } else r.insertNode(node);
+  r.setStartAfter(last); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+});
+$('txtBijoy').addEventListener('input', () => { if(!$('txtBijoy').textContent) $('txtBijoy').innerHTML = ''; });
+// কপি করলে ফন্টসহ যায়, যাতে Word-এ পেস্ট করলে ইংরেজি ইংরেজিই থাকে
+function copyBijoy(btn, label){
+  const parts = getBijoy();
+  const esc = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  const html = '<div style="white-space:pre-wrap">' + parts.map(p => '<span style="font-family:\'' + (p.en ? 'Times New Roman' : 'SutonnyMJ') + '\'">' + esc(p.t) + '</span>').join('') + '</div>';
+  const plain = parts.map(p => p.t).join('');
+  const done = () => { btn.textContent = 'কপি হয়েছে'; setTimeout(() => btn.textContent = label, 1500); };
+  const fallback = () => {
+    const h = e => { e.preventDefault(); e.clipboardData.setData('text/html', html); e.clipboardData.setData('text/plain', plain); };
+    document.addEventListener('copy', h);
+    let ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.removeEventListener('copy', h);
+    if(ok) done();
+  };
+  if(navigator.clipboard && window.ClipboardItem){
+    navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], { type:'text/html' }),
+      'text/plain': new Blob([plain], { type:'text/plain' })
+    })]).then(done).catch(fallback);
+  } else fallback();
+}
 
 /* =========================================================
    টেক্সট কনভার্টার (ফরমেটসহ)
@@ -1392,6 +1631,15 @@ function fmtTarget(tn, work){
   return sp;
 }
 
+function fmtSplit(tn, parts){
+  const frag = document.createDocumentFragment();
+  for(const p of parts){
+    if(!p.font){ frag.appendChild(document.createTextNode(p.t)); continue; }
+    const sp = document.createElement('span'); sp.style.fontFamily = fmtQ(p.font); sp.textContent = p.t; frag.appendChild(sp);
+  }
+  const nodes = [...frag.childNodes]; tn.parentNode.replaceChild(frag, tn); return nodes;
+}
+
 function fmtB2U(work, S, stats){
   const base = parseFloat(getComputedStyle(work).fontSize);
   const shrinkPt = S.shrink / 2;
@@ -1426,13 +1674,21 @@ function fmtB2U(work, S, stats){
       t.style.fontSize = Math.max(1, fmtPt(it.px) - shrinkPt) + 'pt';
     }
   }
+  // সব লেখা (ইংরেজিসহ) ইউনিকোড ফন্টে; প্রতীক ফন্ট অপরিবর্তিত
+  for(const tn of fmtTextNodes(work)) if(tn.parentElement === work) fmtTarget(tn, work);
+  const els = [...work.querySelectorAll('*')].filter(el => !SYMBOL_FONT.test(fmtFirstFamily(el))); // বদলের আগেই বাছা
+  for(const el of els){ el.removeAttribute('face'); el.style.fontFamily = fmtQ(S.uniFont); }
 }
 function fmtU2B(work, S, stats){
   fmtMerge(work);
   for(const tn of fmtTextNodes(work)){
     const el = tn.parentElement; if(!el) continue;
-    if(!BN_RE.test(tn.data)) continue;
-    if(S.isBijoyFont(fmtFirstFamily(el))) continue;
+    const fam = fmtFirstFamily(el);
+    if(S.isBijoyFont(fam)) continue;
+    if(!BN_RE.test(tn.data)){
+      if(HAS_TEXT.test(tn.data) && !SYMBOL_FONT.test(fam)) fmtTarget(tn, work).style.fontFamily = fmtQ(EN_FONT);
+      continue;
+    }
     const segs = segmentBengali(tn.data);
     if(segs.length === 1 && segs[0].bn){
       const before = tn.data; tn.data = u2b(before, stats);
@@ -1448,6 +1704,9 @@ function fmtU2B(work, S, stats){
         sp.textContent = u2b(sg.t, stats);
         stats.chars += sg.t.length; stats.runs++;
         frag.appendChild(sp);
+      } else if(HAS_TEXT.test(sg.t) && !SYMBOL_FONT.test(fam)){
+        const sp = document.createElement('span');
+        sp.style.fontFamily = fmtQ(EN_FONT); sp.textContent = sg.t; frag.appendChild(sp);
       } else frag.appendChild(document.createTextNode(sg.t));
     }
     tn.parentNode.replaceChild(frag, tn);
@@ -1494,7 +1753,9 @@ function fmtCopy(id, btn, label){
   };
   if(navigator.clipboard && window.ClipboardItem){
     const fam = (getComputedStyle(ed).fontFamily || '').replace(/"/g, "'");
-    const html = '<div style="font-family:' + fam + '">' + ed.innerHTML + '</div>';
+    let body = ed.innerHTML;
+    if(id === 'fmtUni') body = uniClipHtml(body, readSettings().uniFont);
+    const html = '<div style="font-family:' + fam + '">' + body + '</div>';
     navigator.clipboard.write([new ClipboardItem({
       'text/html': new Blob([html], { type:'text/html' }),
       'text/plain': new Blob([ed.innerText], { type:'text/plain' })
