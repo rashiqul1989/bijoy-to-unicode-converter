@@ -347,7 +347,9 @@ const U2B = {
   'শ':'k','ষ':'l','স':'m','হ':'n','\u09DC':'o','\u09DD':'p','\u09DF':'q',
   'ৎ':'r','ং':'s','ঃ':'t','ঁ':'u','।':'|','৳':'$',
   '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9',
-  'া':'v','ি':'w','ী':'x','ু':'y','ূ':'~','ৃ':'\u201E','ে':'\u2021','ৈ':'\u02C6','ৗ':'\u0160'
+  'া':'v','ি':'w','ী':'x','ু':'y','ূ':'~','ৃ':'\u201E','ে':'\u2021','ৈ':'\u02C6','ৗ':'\u0160',
+  // উদ্ধৃতি চিহ্ন (বিজয় ফন্টে Ò Ó Ô Õ)
+  '\u201C':'\u00D2','\u201D':'\u00D3','\u2018':'\u00D4','\u2019':'\u00D5'
 };
 // যুক্তাক্ষর (ইউনিকোড → বিজয়) – হাসন্ত দিয়ে জোড়া
 const CONJ_R_BASE = {
@@ -490,6 +492,7 @@ const isCons = c => !!c && /[\u0995-\u09B9\u09DC\u09DD\u09DF]/.test(c);
 
 function glyphFor(ch, prevHalf){
   if(prevHalf && ALT[prevHalf + ch]) return ALT[prevHalf + ch];
+  if(prevHalf && ch === 'ব') return '^'; // স্ব = ¯^, ম্ব = ¤^
   return U2B[ch] !== undefined ? U2B[ch] : ch;
 }
 function raGlyph(ch){ return RA_STEM.indexOf(ch) >= 0 ? '\u00D6' : '\u00AA'; }
@@ -514,6 +517,7 @@ function clusterToBijoy(c, stats){
     const ch = c[i];
     if(i < n-1){
       const nx = c[i+1];
+      if(nx === 'ন' && (!HALF[ch] || ch === 'ম' || ch === 'স')){ out += glyphFor(ch, prevHalf) + '\u0153'; i += 2; prevHalf = null; continue; } // ন-ফলা œ: নিম্ন = wbgœ, স্নান = ¯œvb
       if(nx === 'য'){ out += glyphFor(ch, prevHalf) + '\u00A8'; i += 2; while(i < n){ const pg = phalaGlyph(c[i], c[i-1]); if(pg === null) break; out += pg; i++; } prevHalf = null; continue; }
       if(nx === 'র'){ out += glyphFor(ch, prevHalf) + raGlyph(ch); i += 2; while(i < n){ const pg = phalaGlyph(c[i], c[i-1]); if(pg === null) break; out += pg; i++; } prevHalf = null; continue; }
       if(!HALF[ch] && (nx === 'ব' || nx === 'ম' || nx === 'ল')){ out += glyphFor(ch, prevHalf) + phalaGlyph(nx, ch); i += 2; while(i < n){ const pg = phalaGlyph(c[i], c[i-1]); if(pg === null) break; out += pg; i++; } prevHalf = null; continue; }
@@ -552,6 +556,7 @@ function u2b(s, stats){
         j++;
       }
       let g = clusterToBijoy(cons, stats);
+      if(cons.length === 1 && cons[0] === 'র' && post.startsWith('~')){ post = '\u0192' + post.slice(1); } // রূ
       // য-ফলার সাথে ু/ূ/ৃ থাকলে বিজয়ে কার আগে, য-ফলা পরে (ন্যূ = b~¨)
       if(g.length > 1 && g.endsWith('\u00A8') && post && 'y~\u201E'.includes(post[0])){ g = g.slice(0,-1) + post[0] + '\u00A8'; post = post.slice(1); }
       // স্কু / ষ্কু-তে ু-কারের অন্য রূপ (¯‹z)
